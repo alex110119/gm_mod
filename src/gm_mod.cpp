@@ -35,6 +35,7 @@ __attribute__((constructor)) static void gm_mod_ctor() {
 
 // 兜底入口：部分注入器在 dlopen 后主动调用 JNI_OnLoad
 extern "C" JNIEXPORT jint JNI_OnLoad(JavaVM* vm, void* reserved) {
+    jsb::setJavaVM(vm);  // 优先注入 JavaVM，避免依赖 JNI_GetCreatedJavaVMs 链接
     pthread_once(&g_init_once, init_once);
     return JNI_VERSION_1_6;
 }

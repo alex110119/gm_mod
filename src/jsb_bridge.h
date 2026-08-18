@@ -3,6 +3,9 @@
 
 namespace jsb {
 
+// 由 JNI_OnLoad 注入 JavaVM（Android 上 JNI_GetCreatedJavaVMs 不能直接链接，走 dlsym 兜底）
+void setJavaVM(void* vm);
+
 // 初始化：获取 JavaVM 并解析 CocosJavascriptJavaBridge.evalString 符号
 // 返回 false 表示环境不满足（无 JavaVM 或符号缺失）
 bool init();

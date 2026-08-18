@@ -24,14 +24,28 @@ const char* kEvalSymbol = "Java_com_cocos_lib_CocosJavascriptJavaBridge_evalStri
 
 }  // namespace
 
+void setJavaVM(void* vm) {
+    if (vm) g_vm = static_cast<JavaVM*>(vm);
+}
+
 bool init() {
     if (g_vm && g_eval_string) return true;
 
-    // 获取 JavaVM
+    // 获取 JavaVM：优先使用 JNI_OnLoad 注入的；兜底用 dlsym 动态解析
+    // JNI_GetCreatedJavaVMs（Android 上由 libnativehelper 提供，不链接以免产生未定义符号）
     if (!g_vm) {
-        jint count = 0;
-        if (JNI_GetCreatedJavaVMs(&g_vm, 1, &count) != JNI_OK || count < 1 || !g_vm) {
-            LOGE("JNI_GetCreatedJavaVMs failed");
+        using GetCreatedVMsFn = jint (*)(JavaVM**, jsize, jsize*);
+        static GetCreatedVMsFn get_created_vms = nullptr;
+        if (!get_created_vms) {
+            get_created_vms = reinterpret_cast<GetCreatedVMsFn>(
+                dlsym(RTLD_DEFAULT, "JNI_GetCreatedJavaVMs"));
+        }
+        if (get_created_vms) {
+            jsize count = 0;
+            if (get_created_vms(&g_vm, 1, &count) == JNI_OK && count < 1) g_vm = nullptr;
+        }
+        if (!g_vm) {
+            LOGE("JavaVM unavailable");
             return false;
         }
     }

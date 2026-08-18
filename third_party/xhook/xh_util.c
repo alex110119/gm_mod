@@ -37,6 +37,14 @@
 #include "xh_errno.h"
 #include "xh_log.h"
 
+// 新版 NDK(bionic)不再提供 PAGE_SIZE/PAGE_MASK,这里兜底定义
+#ifndef PAGE_SIZE
+#define PAGE_SIZE ((size_t)sysconf(_SC_PAGESIZE))
+#endif
+#ifndef PAGE_MASK
+#define PAGE_MASK (~(PAGE_SIZE - 1))
+#endif
+
 #define PAGE_START(addr) ((addr) & PAGE_MASK)
 #define PAGE_END(addr)   (PAGE_START(addr + sizeof(uintptr_t) - 1) + PAGE_SIZE)
 #define PAGE_COVER(addr) (PAGE_END(addr) - PAGE_START(addr))

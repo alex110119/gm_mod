@@ -33,7 +33,6 @@ std::atomic<bool> g_visible{false};
 
 // 菜单状态
 bool g_gm_enabled = false;
-bool g_dice_enabled = false;
 bool g_ad_free_enabled = false;
 bool g_confirm_init = false;
 bool g_show_dice = false;

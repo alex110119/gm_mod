@@ -12,11 +12,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup NDK
-        uses: android-ndk/setup-ndk@v1
-        with:
-          ndk-version: r28
-          add-to-path: false
+      # runner 已预装 Android SDK + NDK（/usr/local/lib/android/sdk/ndk/<ver>）
+      - name: Locate NDK
+        run: |
+          NDK_DIR=$(ls -d /usr/local/lib/android/sdk/ndk/* 2>/dev/null | tail -1)
+          if [ -z "$NDK_DIR" ]; then
+            echo "::error::NDK not found on runner"
+            exit 1
+          fi
+          echo "ANDROID_NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
+          echo "Using NDK: $NDK_DIR"
 
       - name: Configure (arm64-v8a)
         run: |

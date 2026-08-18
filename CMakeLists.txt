@@ -25,6 +25,8 @@ set(XHOOK_SOURCES
     ${XHOOK_DIR}/xh_core.c
     ${XHOOK_DIR}/xh_elf.c
     ${XHOOK_DIR}/xh_version.c
+    ${XHOOK_DIR}/xh_log.c
+    ${XHOOK_DIR}/xh_util.c
 )
 
 # ---------- 主模块 ----------
